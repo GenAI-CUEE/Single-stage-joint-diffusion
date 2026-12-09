@@ -25,6 +25,7 @@ ImageSequence:
   pred_length: 8
   seq_length: 8
 Learning:
+  beta_adv: 0.01
   beta_discrim: 0.01
   beta_generative: 5.0
   beta_regularization: 0.00111
@@ -43,7 +44,7 @@ Network:
   hidden_dim: 64
   image_channels: 3
   kernel_size: (3, 3)
-Network_name: PhyDNetGAN
+Network_name: PhyDNetGANFixed
 Note: null
 Regressor:
   ckpt_path: weights/frozen_regressor.pth
@@ -76,11 +77,11 @@ Training:
   subsampling_rate: 0.8
   test_batch_size: 16
   valid_batch_size: 8
-ckpt_path: results/PhyDNetGAN_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-EPDisc0/D30M07Y26_H17M32/checkpoints
+ckpt_path: results/PhyDNetGANFixed_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-Adv1p0E-02-EPDisc0/D01M12Y26_H22M50/checkpoints
 load_ckpt: true
-logging_path: results/PhyDNetGAN_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-EPDisc0
-logging_version_path: results/PhyDNetGAN_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-EPDisc0/D30M07Y26_H17M32
-setting_path: results/PhyDNetGAN_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-EPDisc0/D30M07Y26_H17M32/stats/settings-D30M07Y26_H17M32.txt
-setting_yaml: results/PhyDNetGAN_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-EPDisc0/D30M07Y26_H17M32/stats/settings-D30M07Y26_H17M32.yaml
-stats_path: results/PhyDNetGAN_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-EPDisc0/D30M07Y26_H17M32/stats
-version: D30M07Y26_H17M32
+logging_path: results/PhyDNetGANFixed_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-Adv1p0E-02-EPDisc0
+logging_version_path: results/PhyDNetGANFixed_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-Adv1p0E-02-EPDisc0/D01M12Y26_H22M50
+setting_path: results/PhyDNetGANFixed_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-Adv1p0E-02-EPDisc0/D01M12Y26_H22M50/stats/settings-D01M12Y26_H22M50.txt
+setting_yaml: results/PhyDNetGANFixed_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-Adv1p0E-02-EPDisc0/D01M12Y26_H22M50/stats/settings-D01M12Y26_H22M50.yaml
+stats_path: results/PhyDNetGANFixed_B16_lrG1p0E-03_lrD1p0E-04_LOSS-Gen5p0E+00-Rg1p1E-03-Dsc1p0E-02-Adv1p0E-02-EPDisc0/D01M12Y26_H22M50/stats
+version: D01M12Y26_H22M50

@@ -1,6 +1,8 @@
 """
 models/PhyDNetGAN.py
 
+First variant (adversarial term does not reach the generator; the paper's Appendix A). The PhyDNetGAN row of Table 1 is models/PhyDNetGANFixed.py.
+
 PhyDNet+GAN image-sequence predictor (physics-informed recurrent generator +
 LSGAN frame discriminator), ported from
 yuhao-nie/SkyGPT/codes/video_prediction/PhyDNetGAN/models_v2.py +

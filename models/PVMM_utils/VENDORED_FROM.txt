@@ -1,0 +1,16 @@
+Vendored from https://github.com/researchmm/MM-Diffusion
+commit 7250222114ee1eca36e32d90e8a41f12d92651e2 (2024-06-05, 'Update evaluation size of video to replace the paper result.')
+License: MIT (LICENSE, copied unchanged). Files below are byte-identical copies of mm_diffusion/<file> at that commit (md5 of each file as vendored here, equal to the md5 of the upstream file at that commit; checked against a fresh clone).
+All PVMM changes live OUTSIDE this folder (models/PVMM.py, models/PVMMForecast.py, models/PVMM_utils/__init__.py, models/PVMM_utils/pvmm_*.py); nothing in mm_diffusion/ is edited.
+dist_util.py imports mpi4py/blobfile at import time; PVMM_utils/__init__.py registers a stub dist_util in sys.modules instead of importing it.
+
+d41d8cd98f00b204e9800998ecf8427e  mm_diffusion/__init__.py
+fc8c47cf9cc87818bc79df21e7f68343  mm_diffusion/multimodal_unet.py
+4303e656476bf1ac402a91d31484ab44  mm_diffusion/nn.py
+8329276116286e115baeda054ee85fee  mm_diffusion/fp16_util.py
+a47fc5869a6a195130be2e2487d0ed46  mm_diffusion/logger.py
+57c3d2ef27bd9edc1d8685d899205cbb  mm_diffusion/multimodal_gaussian_diffusion.py
+173ac39584004fdbe9c91f3e075d8709  mm_diffusion/losses.py
+d8a73d7bcab75920bbe408b48c11fa51  mm_diffusion/multimodal_dpm_solver_plus.py
+75217aea5444806228f57fe33bc2eba0  mm_diffusion/resample.py
+a5cb032a281bc1f870eaa5f3453f9597  mm_diffusion/dist_util.py

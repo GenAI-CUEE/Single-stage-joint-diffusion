@@ -1,0 +1,64 @@
+# PV-MM-Diffusion (Huang et al., Applied Energy 413 (2026) 127816), re-implementation on SIRTA, released checkpoint -- INFERENCE ONLY.
+# Code: models/PVMM.py, models/PVMM_utils/ (vendored, licences in models/PVMM_utils/), glue in models/PVMMForecast.py. Needs einops.
+#   python eval/run_config.py configs/pvmm.yaml        (or:  from main import process; process(config_file="configs/pvmm.yaml").main())
+# Writes results/PVMM-pvmm_sirta_c64_step100000-EMA/Released_step100000/checkpoints/pvmm_forecast_stats.npz (S = PV-MM's own GHI forecast, 10 members).
+# Cost (RTX 4090, 10 members, microbatch 5): ~16 s per window, ~9 h for the 1998-window subset.
+Data:
+  csv_label: sirta_data_2023.csv
+  data_folder: sirta_2023_image64-localtime_ICHP-daytime-dhi
+  pickle_image: sirta_image_2023.pickle
+  test_list: Test_Tr0p80-Val0p10-Test0p10-Frame-2x8-to-2x8.txt
+  time_channel_coupling_enable: false
+  train_list: Train_Tr0p80-Val0p10-Test0p10-Frame-2x8-to-2x8.txt
+  use_cols_csv_label:
+  - Datetime
+  - I
+  - Iclr
+  use_cols_pickle_image:
+  - Datetime
+  - h5img
+  valid_list: Valid_Tr0p80-Val0p10-Test0p10-Frame-2x8-to-2x8.txt
+Data_mode: SIRTA16x15
+ImageSequence:
+  image_channels: 3
+  image_resize: 64
+  image_size: 64
+  pred_length: 8
+  seq_length: 8
+Main_logging_path: results
+Network_name: PVMM
+Note: null
+PVMM:
+  Network:
+    checkpoint: weights/pvmm_sirta_c64_step100000.pth   # SHA-256 b9abc5643094e73be638b1510c084277c3335fcc483ee599ec6e083f5c76b198
+    max_windows: null           # null = all windows of the subset; an integer keeps the first N
+    microbatch: 5               # denoiser chunk size, as PV-MM's eval/sample.py
+    n_ensemble: 10              # members per window (the solver needs >= 2)
+    subset_indices: ../splits/sirta_2023/test_subset_indices.npy   # relative to Main_logging_path; the 1998 windows of Table 1
+    weights: ema                # "ema" (reported results) or "net"
+Regressor:
+  ckpt_path: weights/frozen_regressor.pth
+  drop_rate: 0.001
+  gpu_id: 0
+  image_channels: 3
+  image_resize: 64
+  image_size: 256
+  is_masking: false
+  is_train: false
+  log_folder: logs
+  loss: MAE
+  network: Unet
+  num_filters: 15
+  predict_length: 15
+  seq_length: 16
+  stats_path: logs
+  temp_res: -1
+Training:
+  batch_size: 1
+  gpu_id: 0
+  is_train: false
+  random_seed: 1
+  subsampling_enable: false
+  test_batch_size: 1
+load_ckpt: true
+version: Released_step100000

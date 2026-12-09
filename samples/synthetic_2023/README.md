@@ -56,6 +56,8 @@ FAIL. Per-row tolerances are in `prediction_samples/expected_synthetic.csv`'s `*
 not appear: it needs a non-empty validation split (see `PORTING_NOTES.md`), which this set leaves empty by
 design.
 
+PV-MM-Diffusion needs `einops` (`requirements.txt`) and a GPU. Its tolerance was not measured across hardware: it is twice the largest GHI deviation seen between two software stacks on the real data (0.675 W/m², first 20 windows), and the 0.5% floor applies as for the others.
+
 | Method | RMSE | FS | CRPS | CRPSS |
 |---|---|---|---|---|
 | SPM (persistence baseline) | 108.91 | -- | 60.17 | -- |
@@ -72,5 +74,6 @@ design.
 | TimeXer (noIclr) | 110.48 | -0.014 | 65.14 | -0.083 |
 | Sunset (noIclr) | 107.50 | +0.013 | 74.24 | -0.234 |
 | ConvLSTM (img-reg) | 167.49 | -0.538 | 111.54 | -0.854 |
-| PhyDNetGAN (img-reg) | 131.21 | -0.205 | 85.63 | -0.423 |
+| PhyDNetGAN (img-reg) | 146.07 | -0.341 | 104.54 | -0.738 |
 | PhyDNet (img-reg) | 136.38 | -0.252 | 90.88 | -0.510 |
+| PV-MM-Diffusion (ens N=10) | 114.94 | -0.055 | 53.81 | +0.106 |

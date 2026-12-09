@@ -73,6 +73,9 @@ FAMILY_TOLERANCE = {
     "video":    {"rmse": 0.1,  "fs": 0.001,  "crps": 0.1,  "crpss": 0.002},
     "proposed": {"rmse": 0.08, "fs": 0.001,  "crps": 0.01, "crpss": 0.0001},
     "skygpt":   {"rmse": 16.0, "fs": 0.15,   "crps": 16.0, "crpss": 0.27},
+    # PV-MM-Diffusion: seeded per window, run in bf16. Not re-measured across hardware here; taken as twice the
+    # largest GHI deviation seen between two software stacks on the real data (0.675 W/m^2, first 20 windows).
+    "pvmm":     {"rmse": 1.4,  "fs": 0.01,   "crps": 1.4,  "crpss": 0.01},
 }
 FAMILY = {
     "DLinearIclr": "scalar", "DLinearNoIclr": "scalar",
@@ -82,6 +85,7 @@ FAMILY = {
     "ConvLSTM": "video", "PhyDNet": "video", "PhyDNetGAN": "video",
     "propFuture": "proposed", "propPast": "proposed",
     "SkyGPT": "skygpt",
+    "PVMM": "pvmm",
 }
 # SPM is a fixed formula (k_origin * clipped Iclr) in plain float64 numpy, not a model -- unaffected by
 # GPU numerics, always expected EXACT. The tolerance is only a floor for schema completeness.

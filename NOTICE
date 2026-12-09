@@ -1,4 +1,4 @@
-Single-stage joint diffusion for ultra-short-term irradiance forecasting
+Single-stage joint diffusion of sky images and clear-sky index for probabilistic ultra-short-term solar irradiance forecasting
 Copyright 2026 Kanawut Suwandee, Suwichaya Suwanwimolkul and Chulalongkorn University
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE), except for the
@@ -53,6 +53,22 @@ modified for this repository (import paths, data loading and interfaces); see PO
      models/PatchTST.py, models/PatchTST_utils/layers.py
      models/TimeXer.py, models/TimeXer_utils/layers.py
 
+6. MM-Diffusion, on which PV-MM-Diffusion's multimodal U-Net and sampler build
+   https://github.com/researchmm/MM-Diffusion
+   Copyright (c) 2022 Multimedia Research
+   MIT License (LICENSES/MIT-MM-Diffusion.txt; also models/PVMM_utils/LICENSE)
+   commit 7250222114ee1eca36e32d90e8a41f12d92651e2; byte-identical copies, md5 in models/PVMM_utils/VENDORED_FROM.txt
+     models/PVMM_utils/mm_diffusion/*.py
+
+7. PV-MM-Diffusion on SIRTA: an unofficial re-implementation, by the authors of this repository, of
+   Huang J., Shao B., Ke Y., Gao Y., Mazzoni S., "PV-MM-diffusion: An end-to-end multi-modal diffusion model for
+   ultra-short-term probabilistic photovoltaic forecasting", Applied Energy 413 (2026) 127816, https://doi.org/10.1016/j.apenergy.2026.127816
+   https://github.com/GenAI-CUEE/PV-MM-Diffusion
+   Copyright 2026 Suwichaya Suwanwimolkul, Chitpisit Pichayakitisin, Purin Manitchotpisit and Chulalongkorn University
+   Apache License 2.0 (models/PVMM_utils/LICENSE_PV-MM-Diffusion; its own NOTICE: models/PVMM_utils/NOTICE)
+   It is not the authors' code, which has not been published, and is not endorsed by them.
+     models/PVMM.py, models/PVMMForecast.py, models/PVMM_utils/pvmm_*.py, models/PVMM_utils/__init__.py
+
 The proposed model uses the Hugging Face diffusers and transformers libraries (Apache License 2.0) as
 installed dependencies; no code from them is included in this repository.
 
@@ -71,7 +87,8 @@ Attachment A, which apply to anyone who uses or redistributes them and must be p
 They have been modified from the original by fine-tuning on sky images.
 
 All other weights in weights/ were trained from scratch for this work and are licensed under the
-Apache License, Version 2.0, like the code.
+Apache License, Version 2.0, like the code. This includes weights/pvmm_sirta_c64_step100000.pth, trained with
+the PV-MM-Diffusion re-implementation above (https://github.com/GenAI-CUEE/PV-MM-Diffusion).
 
 
 DATA

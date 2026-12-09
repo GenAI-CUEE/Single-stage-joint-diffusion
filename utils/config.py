@@ -122,6 +122,21 @@ def setting_subfolder_name(args_dict):
                                                         args_dict["Learning"]["learning_rate_disc"],
                                                         batas)
 
+    elif args_dict["Network_name"] == "PhyDNetGANFixed":
+        # PhyDNetGAN with the adversarial generator term (models/PhyDNetGANFixed.py,
+        # the PhyDNetGAN row of Table 1): PhyDNetGAN's name plus an Adv token.
+        batas = "Gen%.1E-Rg%.1E-Dsc%.1E-Adv%.1E-EPDisc%d" % (args_dict["Learning"]["beta_generative"],
+                                                             args_dict["Learning"]["beta_regularization"],
+                                                             args_dict["Learning"]["beta_discrim"],
+                                                             args_dict["Learning"]["beta_adv"],
+                                                             args_dict["Learning"]["epoch_enable_disc"])
+
+        dl_folder = "%s_B%d_lrG%.1E_lrD%.1E_LOSS-%s" % (args_dict["Network_name"],
+                                                        args_dict["Training"]["batch_size"],
+                                                        args_dict["Learning"]["learning_rate_gen"],
+                                                        args_dict["Learning"]["learning_rate_disc"],
+                                                        batas)
+
     elif args_dict["Network_name"] == "VQVAE":
  
         batas = "Rec%.1E-Com%.1E" % (   args_dict["Learning"]["beta_reconstruction"], args_dict["Learning"]["beta_commitment"] )   
@@ -254,6 +269,14 @@ def setting_subfolder_name(args_dict):
                                          folder_arm,
                                          args_dict["Training"]["train_batch_size"],
                                          learn["learning_rate"])
+
+    elif args_dict["Network_name"] == "PVMM":
+        # PV-MM-Diffusion, released checkpoint, inference only (models/PVMMForecast.py). Nothing is trained
+        # here, so the folder is named after the checkpoint file and the weights used
+        # (e.g. PVMM-pvmm_sirta_c64_step100000-EMA); sampler settings come from the checkpoint.
+        net = args_dict["PVMM"]["Network"]
+        ckpt_stem = os.path.splitext(os.path.basename(net["checkpoint"]))[0]
+        dl_folder = "%s-%s-%s" % (args_dict["Network_name"], ckpt_stem, net.get("weights", "ema").upper())
 
     if "dl_folder" not in dir():
         # Previously this fell through and raised UnboundLocalError three lines

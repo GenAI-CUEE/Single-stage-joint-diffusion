@@ -151,6 +151,15 @@ ROWS = [
     {"tag": "PhyDNet (img-reg)", "short": "PhyDNet", "config": "configs/phydnet.yaml",
      "arm": "PhyDNet", "npz": "phydnet_forecast_reg_imgstats.npz",
      "score": score_point, "kwargs": {}},
+
+    # PV-MM-Diffusion (Huang et al., Applied Energy 413 (2026) 127816), 10 members, its own GHI forecast "S",
+    # scored like the proposed rows (member mean as the point forecast). Its checkpoint is read straight from
+    # PVMM.Network.checkpoint (weights/pvmm_sirta_c64_step100000.pth), so nothing is staged into ckpt_path
+    # ("direct_ckpt"). Needs einops. regenerate: ~16 s per window on an RTX 4090 (~9 h for the 1998 windows);
+    # seeded per window but run in bf16, so it lands within ~1 W/m^2 of the stored forecasts, not on them.
+    {"tag": "PV-MM-Diffusion (ens N=10)", "short": "PVMM", "config": "configs/pvmm.yaml",
+     "arm": "PVMM", "npz": "pvmm_forecast_stats.npz", "direct_ckpt": True,
+     "score": score_ensemble, "kwargs": {"members_key": "S"}},
 ]
 SHORT_TO_ROW = {r["short"]: r for r in ROWS}
 
@@ -257,6 +266,10 @@ def run_row_regenerate(row, checksums, scratch_dir, force=False):
         npz_path = existing
     else:
         src = os.path.join(WEIGHTS_DIR, rec["release_filename"])
+        if row.get("direct_ckpt"):
+            print(">>>> %s: checkpoint is read from the config (%s); nothing to stage" % (row["tag"], src))
+            proc.main()
+            return row["score"]({"npz": npz_path, **row["kwargs"]})
         if row.get("text2image"):
             net = proc.config["Text2ImageJoint"]["Network"]
             dst = os.path.join(proc.config["Main_logging_path"], net["pretrained_ckpt_dir"],

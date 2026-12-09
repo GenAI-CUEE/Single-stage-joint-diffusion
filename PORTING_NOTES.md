@@ -16,7 +16,7 @@ recorded so nobody has to rediscover it.
   them to the copied scorer without computing any metric itself, and `train/proposed_one_step.py`, with
   an assertion that checks the gradient topology of the joint model.
 - **Verification.** `eval/reproduce_comparison.py` (stored mode) reproduces every cell of Table 1 at full
-  float precision, 183 of 183. Regenerating from the weights reproduces the deterministic rows exactly;
+  float precision, 195 of 195 (183 of 183 before PV-MM was added and PhyDNetGAN was corrected). Regenerating from the weights reproduces the deterministic rows exactly;
   SkyGPT and Xiong land within their confidence intervals (see below).
 
 ## Stochastic baselines
@@ -152,13 +152,22 @@ recorded so nobody has to rediscover it.
 
 ## Known and accepted
 
-- **PhyDNetGAN's generator receives no adversarial gradient.** Its training loss is the PhyDNet loss
-  alone; the discriminator's LSGAN loss (weight 0.01) is back-propagated through the generated frames
-  without `detach`, so the generator follows the discriminator's own gradient, not an adversarial one
-  (`models/PhyDNetGAN.py`, `train()`, the two `backward()` calls before both optimiser steps). The row
-  therefore behaves as PhyDNet with a weak extra term. The released weights were trained this way and
-  are scored as trained; the paper states this in Appendix A. Not changed in this release, because the
-  stored forecasts and Table 1 come from these weights.
+- **PhyDNetGAN: fixed in this release.** The model first submitted back-propagated the discriminator's LSGAN loss through the
+  non-detached generated frames and had no adversarial term in the generator loss, so the generator received no adversarial gradient
+  (`models/PhyDNetGAN.py`, `train()`, the two `backward()` calls before both optimiser steps; the paper's Appendix A). The PhyDNetGAN row of
+  Table 1 is now the corrected model, `models/PhyDNetGANFixed.py` (`training_step()`: generator loss + `beta_adv` * mean((D(G) - 1)^2),
+  the discriminator on detached frames; `beta_adv` = 0.01), trained once, best validation epoch 21, `weights/phydnetgan_ep0021.pth`. The first
+  variant stays runnable (`configs/phydnetgan_noadv.yaml`, `weights/phydnetgan_noadv_ep0021.pth`, `prediction_samples/PhyDNetGAN_noadv.npz`)
+  and is not in `expected_table2.csv`.
+
+- **PV-MM-Diffusion was added.** `models/PVMM.py`, `models/PVMMForecast.py`, `models/PVMM_utils/` (the U-Net and sampler of MM-Diffusion as
+  byte-identical copies, see `models/PVMM_utils/VENDORED_FROM.txt`), `configs/pvmm.yaml`. Released checkpoint, inference only; its forecast is
+  its own GHI output `S` (10 members), scored like the proposed rows (member mean as the point forecast). Differences from the comparison
+  repository's copy: the frozen regressor is imported from `models/common/unet_regressor.py`; `k_origin` is stored in float32 (as every other
+  model's npz, which `eval/check_synthetic.py` compares bit for bit); the driver does not stage its checkpoint (row flag `direct_ckpt`).
+  It is seeded per window (noise from the window's first target time) but run in bf16, so `--mode regenerate` lands within about 1 W/m^2 of the
+  stored forecasts (0.675 W/m^2 at most on 20 windows between two software stacks) and not on them; regenerating all 1998 windows takes about
+  9 h on an RTX 4090. It was run on GPU only.
 
 - **Xiong's `forecast()` needs a non-empty validation split.** Regardless of `mode`, `forecast()` calls
   `self._prepare_gp(dataset, config)` (`models/Xiong.py:525`) before drawing any forecast. Because the
