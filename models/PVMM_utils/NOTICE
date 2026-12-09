@@ -7,7 +7,7 @@ licence named here is in the LICENSES/ directory.
 
 This repository re-implements the method of
    Huang J., Shao B., Ke Y., Gao Y., Mazzoni S. "PV-MM-diffusion: An end-to-end multi-modal diffusion
-   model for ultra-short-term probabilistic photovoltaic forecasting." Applied Energy 413 (2026) 127816.
+   model for ultra-short-term probabilistic photovoltaic forecasting." Applied Energy 413 (2026) 127816, https://doi.org/10.1016/j.apenergy.2026.127816.
 from the paper. It is not the authors' code, which has not been published, and it is not endorsed by them.
 
 

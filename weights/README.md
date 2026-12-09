@@ -20,7 +20,7 @@ bytes, the method it belongs to and the epoch it is scored at; verify a download
   `phydnetgan_noadv_ep0021.pth`, config `configs/phydnetgan_noadv.yaml`; its bytes are those of the earlier `phydnetgan_ep0021.pth`.
 - `pvmm_sirta_c64_step100000.pth` (576,417,111 bytes, SHA-256 `b9abc5643094e73be638b1510c084277c3335fcc483ee599ec6e083f5c76b198`) is PV-MM-Diffusion's
   checkpoint after 100,000 steps, evaluated with its EMA weights (arm `PVMM`; its original name was `checkpoint-step0100000.pth`). It was trained with our
-  re-implementation of Huang et al. (Applied Energy 413 (2026) 127816), https://github.com/GenAI-CUEE/PV-MM-Diffusion, which also lists the file
+  re-implementation of Huang et al. (Applied Energy 413 (2026) 127816, https://doi.org/10.1016/j.apenergy.2026.127816), https://github.com/GenAI-CUEE/PV-MM-Diffusion, which also lists the file
   (Google Drive) and its checksum; this folder hosts the same file with the others. `configs/pvmm.yaml` reads it directly from `weights/`
   (`PVMM.Network.checkpoint`), so `eval/run_config.py` and `--mode regenerate` do not copy it. Running it needs `einops` (`requirements.txt`).
 

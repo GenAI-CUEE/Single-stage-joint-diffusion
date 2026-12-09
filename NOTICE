@@ -62,7 +62,7 @@ modified for this repository (import paths, data loading and interfaces); see PO
 
 7. PV-MM-Diffusion on SIRTA: an unofficial re-implementation, by the authors of this repository, of
    Huang J., Shao B., Ke Y., Gao Y., Mazzoni S., "PV-MM-diffusion: An end-to-end multi-modal diffusion model for
-   ultra-short-term probabilistic photovoltaic forecasting", Applied Energy 413 (2026) 127816
+   ultra-short-term probabilistic photovoltaic forecasting", Applied Energy 413 (2026) 127816, https://doi.org/10.1016/j.apenergy.2026.127816
    https://github.com/GenAI-CUEE/PV-MM-Diffusion
    Copyright 2026 Suwichaya Suwanwimolkul, Chitpisit Pichayakitisin, Purin Manitchotpisit and Chulalongkorn University
    Apache License 2.0 (models/PVMM_utils/LICENSE_PV-MM-Diffusion; its own NOTICE: models/PVMM_utils/NOTICE)
