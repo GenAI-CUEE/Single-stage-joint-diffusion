@@ -52,6 +52,7 @@ dependencies:
       # kept below, not something the release imports itself.
       - accelerate==1.13.0
       - diffusers @ git+https://github.com/GenAI-CUEE/diffusers-controlnet.git@3cae5a9369ba9204cb632712e3496e27d40fd51b
+      - einops==0.8.2
       - ftfy==6.3.1
       - h5py==3.16.0
       - matplotlib==3.10.9

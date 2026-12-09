@@ -5,7 +5,7 @@ reproduced exactly by scoring them against your own copy of the SIRTA data.
 
 ## Download
 
-The 15 `.npz` files are hosted on Dropbox:
+The 17 `.npz` files (the 15 methods of Table 1 plus PV-MM-Diffusion, and `PhyDNetGAN_noadv.npz`, the first-submitted PhyDNetGAN, which is not in Table 1) are hosted on Dropbox:
 <https://www.dropbox.com/scl/fo/c9z5wrxeemrwc7dlyf9tq/AMwm-yGZcrw62MVTwTLL1oY?rlkey=kcrc8epk8nbumthxuyiv1emr2&dl=0>
 
 Put them in `prediction_samples/predictions_db/`. Verify them against `CHECKSUMS.tsv` before use:
@@ -22,7 +22,7 @@ python eval/reproduce_comparison.py                        # stored mode (defaul
 
 This scores every file against the ground truth in your local SIRTA data, computes the smart-persistence
 reference from that data, and compares every cell with `expected_table2.csv`. It should end with
-`183/183 cells PASS`.
+`195/195 cells PASS`.
 
 ```
 python eval/reproduce_comparison.py --mode regenerate [--rows SunSet,Xiong] [--force]

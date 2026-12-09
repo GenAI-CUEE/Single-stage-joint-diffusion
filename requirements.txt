@@ -22,6 +22,9 @@ PyYAML==6.0.3
 termcolor==3.3.0
 torchmetrics==1.9.0
 
+# PV-MM-Diffusion (models/PVMM_utils/, vendored U-Net) only.
+einops==0.8.2
+
 # Text2ImageJoint (diffusion-based joint image+GHI forecaster) only.
 # diffusers is pinned to the GenAI-CUEE/diffusers-controlnet fork (upstream
 # huggingface/diffusers main + one unrelated one-line patch) at the exact

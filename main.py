@@ -17,7 +17,7 @@ from train import train
 from exp_valid import infer
 from dataloader.sirta_dataset import SeqDataset_SIRTA
 
-from models import SkyGPT, PhyDNet, PhyDNetGAN, ConvLSTM, Xiong, DLinear, PatchTST, TimeXer, Sunset, Text2ImageJoint
+from models import SkyGPT, PhyDNet, PhyDNetGAN, PhyDNetGANFixed, ConvLSTM, Xiong, DLinear, PatchTST, TimeXer, Sunset, Text2ImageJoint
 from utils.config import custom_print, recursive_print_dict, set_folder_name, apply_version_note
 
 
@@ -288,6 +288,9 @@ class process:
         elif self.network_name =='PhyDNetGAN':
             module = PhyDNetGAN.Model(self.config)
 
+        elif self.network_name =='PhyDNetGANFixed':
+            module = PhyDNetGANFixed.Model(self.config)
+
         elif self.network_name =='Skygpt':
             module = SkyGPT.Model(self.config)  
 
@@ -308,6 +311,12 @@ class process:
 
         elif self.network_name =='Text2ImageJoint':
             module = Text2ImageJoint.Model(self.config)
+
+        elif self.network_name == 'PVMM':
+            # PV-MM-Diffusion, released checkpoint, inference only. Imported here, not at the top, because
+            # its vendored U-Net needs einops, which no other network needs.
+            from models import PVMMForecast
+            module = PVMMForecast.Model(self.config)
 
         self.config["Training"]["Number of parameters"] = module.num_param
         self._save_settings_dict(self.config) 

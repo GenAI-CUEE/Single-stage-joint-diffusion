@@ -68,14 +68,18 @@ def run_one(config_file, like, dump_frames=None):
     proc = process(config_file=config_file)
 
     src = os.path.join(WEIGHTS_DIR, rec["release_filename"])
-    if row.get("text2image"):
+    if row.get("direct_ckpt"):
+        # PVMM: the config's PVMM.Network.checkpoint names the weights file; nothing to stage.
+        print("checkpoint read from the config; nothing to stage (%s)" % src)
+    elif row.get("text2image"):
         net = proc.config["Text2ImageJoint"]["Network"]
         dst = os.path.join(proc.config["Main_logging_path"], net["pretrained_ckpt_dir"],
                             net["pretrained_ckpt_file"])
     else:
         dst = os.path.join(proc.config["ckpt_path"], rec["original_filename"])
-    _stage(src, dst)
-    print("staged %s -> %s" % (src, dst))
+    if not row.get("direct_ckpt"):
+        _stage(src, dst)
+        print("staged %s -> %s" % (src, dst))
 
     wrote_manifest = False
     if dump_frames:

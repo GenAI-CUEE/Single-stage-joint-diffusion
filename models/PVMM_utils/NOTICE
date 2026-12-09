@@ -1,0 +1,51 @@
+PV-MM-Diffusion on SIRTA: an unofficial re-implementation
+Copyright 2026 Suwichaya Suwanwimolkul, Chitpisit Pichayakitisin, Purin Manitchotpisit and Chulalongkorn University
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE), except for the
+third-party components listed below, which remain under their own licences. The full text of each
+licence named here is in the LICENSES/ directory.
+
+This repository re-implements the method of
+   Huang J., Shao B., Ke Y., Gao Y., Mazzoni S. "PV-MM-diffusion: An end-to-end multi-modal diffusion
+   model for ultra-short-term probabilistic photovoltaic forecasting." Applied Energy 413 (2026) 127816.
+from the paper. It is not the authors' code, which has not been published, and it is not endorsed by them.
+
+
+THIRD-PARTY CODE
+================
+
+1. MM-Diffusion
+   https://github.com/researchmm/MM-Diffusion
+   Copyright (c) 2022 Multimedia Research
+   MIT License (LICENSES/MIT-MM-Diffusion.txt; also models/PVMM_utils/LICENSE)
+     models/PVMM_utils/mm_diffusion/ -- ten files copied byte-identical at commit
+       7250222114ee1eca36e32d90e8a41f12d92651e2 (2024-06-05); md5 of each in
+       models/PVMM_utils/VENDORED_FROM.txt. They are not edited; PVMM's changes are applied from
+       outside them (models/PVMM_utils/__init__.py, pvmm_net.py, pvmm_diffusion.py).
+   MM-Diffusion in turn builds on OpenAI's guided-diffusion / improved-diffusion and on DPM-Solver,
+   as credited in its own repository.
+
+2. single-stage-joint-diffusion (SIRTA data preparation and split lists)
+   https://github.com/GenAI-CUEE/single-stage-joint-diffusion
+   Copyright 2026 Kanawut Suwandee, Suwichaya Suwanwimolkul and Chulalongkorn University
+   Apache License 2.0 (LICENSE)
+     preprocessing/ -- every file except preprocessing/README.md copied unchanged at commit 876e7e5;
+       preprocessing/README.md adapted from that repository's README
+     splits/sirta_2023/Train_, Valid_, Test_Tr0p80-Val0p10-Test0p10-Frame-2x8-to-2x8.txt and
+       test_subset_ids.csv -- copied unchanged
+
+The vendored U-Net uses einops (MIT) as an installed dependency; no code from it is included.
+
+
+DATA
+====
+
+No SIRTA data is distributed with this repository. The sky images and irradiance measurements used to
+train and evaluate the model are provided by the SIRTA atmospheric observatory under its own data
+policy and must be obtained from SIRTA (see preprocessing/README.md). Work that uses them should
+acknowledge SIRTA ("The authors would like to acknowledge SIRTA for providing the data used in this
+study.") and cite:
+   Haeffelin, M., et al. (2005). SIRTA, a ground-based atmospheric observatory for cloud and aerosol
+   research. Annales Geophysicae, 23(2), 253-275. https://doi.org/10.5194/angeo-23-253-2005
+
+The window lists in splits/ contain timestamps and a clear-sky index class only, no SIRTA measurements.

@@ -1,8 +1,8 @@
-# Single-stage joint diffusion for ultra-short-term irradiance forecasting
+# Single-stage joint diffusion of sky images and clear-sky index for probabilistic ultra-short-term solar irradiance forecasting
 
 Code, trained weights and stored forecasts for:
 
-> K. Suwandee and S. Suwanwimolkul. *Single-stage joint diffusion of sky images and clear-sky index for ultra-short-term irradiance forecasting: what the frame-to-irradiance stage discards.* Submitted to Elsevier, 2026.
+> K. Suwandee and S. Suwanwimolkul. *Single-stage joint diffusion of sky images and clear-sky index for probabilistic ultra-short-term solar irradiance forecasting.* Revised version under review at *Energy and AI*, 2026 (the preprint below carries the earlier title).
 > https://www.researchgate.net/publication/414963178 (preprint; also arXiv:2610.21795)
 
 Table, section and appendix numbers in this repository follow the current preprint (ResearchGate, and
@@ -11,7 +11,7 @@ content is unchanged.
 
 The model forecasts the next sixteen minutes of sky images and clear-sky index together, in one diffusion
 process, from eight past sky images and no measured irradiance at the input. This repository reproduces the
-paper's comparison of the proposed model against twelve baseline configurations (Table 1).
+paper's comparison of the proposed model against thirteen baseline configurations (Table 1).
 
 ![Graphical abstract](docs/graphical_abstract.png)
 
@@ -39,14 +39,15 @@ clear-sky irradiance I<sub>clr</sub> as an additional input:
 a frozen image-to-irradiance U-Net regressor [[Code]](models/common/unet_regressor.py):
   - [x] **ConvLSTM** - Convolutional LSTM Network: A Machine Learning Approach for Precipitation Nowcasting [[NeurIPS 2015]](https://arxiv.org/abs/1506.04214) [[Code]](models/ConvLSTM.py) [[Config]](configs/convlstm.yaml)
   - [x] **PhyDNet** - Disentangling Physical Dynamics from Unknown Factors for Unsupervised Video Prediction [[CVPR 2020]](https://arxiv.org/abs/2003.01460) [[Code]](models/PhyDNet.py) [[Config]](configs/phydnet.yaml)
-  - [x] **PhyDNetGAN** - PhyDNet with a frame discriminator (PhyDNet+GAN), as implemented for SkyGPT: Probabilistic Ultra-short-term Solar Forecasting Using Synthetic Sky Images from Physics-constrained VideoGPT [[Advances in Applied Energy 2024]](https://doi.org/10.1016/j.adapen.2024.100172) [[Code]](models/PhyDNetGAN.py) [[Config]](configs/phydnetgan.yaml)
+  - [x] **PhyDNetGAN** - PhyDNet with a frame discriminator (PhyDNet+GAN), as implemented for SkyGPT: Probabilistic Ultra-short-term Solar Forecasting Using Synthetic Sky Images from Physics-constrained VideoGPT [[Advances in Applied Energy 2024]](https://doi.org/10.1016/j.adapen.2024.100172) [[Code]](models/PhyDNetGANFixed.py) [[Config]](configs/phydnetgan.yaml) (the adversarial term reaches the generator and the discriminator sees detached frames; the variant first submitted, in which it did not, is `models/PhyDNetGAN.py` with `configs/phydnetgan_noadv.yaml`, kept for the paper's Appendix A and not in Table 1)
 
 *Published generative forecasters*:
   - [x] **SkyGPT** - SkyGPT: Probabilistic Ultra-short-term Solar Forecasting Using Synthetic Sky Images from Physics-constrained VideoGPT [[Advances in Applied Energy 2024]](https://doi.org/10.1016/j.adapen.2024.100172) [[Code]](models/SkyGPT.py) [[Config]](configs/skygpt.yaml)
   - [x] **Xiong et al.** - Multimodal Ultra-short-term Probabilistic Solar Power Forecasting with Generative AI and Transformer [[Advances in Applied Energy 2025]](https://doi.org/10.1016/j.adapen.2025.100250) [[Code]](models/Xiong.py) [[Config]](configs/xiong.yaml)
+  - [x] **PV-MM-Diffusion** - PV-MM-diffusion: An end-to-end multi-modal diffusion model for ultra-short-term probabilistic photovoltaic forecasting (Applied Energy 413 (2026) 127816) [[Code]](models/PVMM.py) [[Config]](configs/pvmm.yaml) (our re-implementation, [GenAI-CUEE/PV-MM-Diffusion](https://github.com/GenAI-CUEE/PV-MM-Diffusion); not the original authors' code; checkpoint released, inference only; needs `einops`)
 
 *This work*:
-  - [x] **Proposed (joint, future sky)** and **Proposed (joint, past sky)** - Single-stage joint diffusion of sky images and clear-sky index for ultra-short-term irradiance forecasting: what the frame-to-irradiance stage discards [[Preprint 2026]](https://www.researchgate.net/publication/414963178) [[Code]](models/Text2ImageJoint.py) [[Config, future sky]](configs/joint_x0hat_seed1.yaml) [[Config, past sky]](configs/joint_clean_seed1.yaml)
+  - [x] **Proposed (joint, future sky)** and **Proposed (joint, past sky)** - Single-stage joint diffusion of sky images and clear-sky index for probabilistic ultra-short-term solar irradiance forecasting [[Preprint 2026, earlier title]](https://www.researchgate.net/publication/414963178) [[Code]](models/Text2ImageJoint.py) [[Config, future sky]](configs/joint_x0hat_seed1.yaml) [[Config, past sky]](configs/joint_clean_seed1.yaml)
 
 Every skill score is measured against **smart persistence**, which is not a trained model: `eval/score.py`
 reconstructs it from the irradiance data. Where each baseline's code came from, and under which licence, is
@@ -143,7 +144,7 @@ observation-noise term on the validation split, which the set leaves empty.
    python eval/reproduce_comparison.py
    ```
    This scores every method's stored forecasts against your ground truth and compares every cell of Table 1
-   with `prediction_samples/expected_table2.csv`. It should end with `183/183 cells PASS`. If your SIRTA
+   with `prediction_samples/expected_table2.csv`. It should end with `195/195 cells PASS`. If your SIRTA
    download is recent, your dataset lacks the 86 samples in `rebuild_excluded.csv`; the script detects this and
    checks against `expected_rebuild.csv` instead, which should also pass on every cell. On any other sample
    set it lists the missing samples and does not report a match.
@@ -223,18 +224,17 @@ The released future-sky and past-sky checkpoints are the phase-2 checkpoints at 
 
 ## Citation
 
-The paper is available as a preprint: https://www.researchgate.net/publication/414963178
+The paper is available as a preprint (earlier title): https://www.researchgate.net/publication/414963178
 
 ```bibtex
 @misc{suwandee2026singlestage,
   author       = {Suwandee, Kanawut and Suwanwimolkul, Suwichaya},
   title        = {Single-stage joint diffusion of sky images and clear-sky index for
-                  ultra-short-term irradiance forecasting: what the frame-to-irradiance
-                  stage discards},
+                  probabilistic ultra-short-term solar irradiance forecasting},
   year         = {2026},
   howpublished = {Preprint, ResearchGate},
   url          = {https://www.researchgate.net/publication/414963178},
-  note         = {Submitted to Elsevier}
+  note         = {Revised version under review at Energy and AI; the preprint carries an earlier title}
 }
 ```
 
@@ -242,7 +242,7 @@ The paper is available as a preprint: https://www.researchgate.net/publication/4
 
 The code is licensed under the Apache License 2.0 (`LICENSE`). Third-party code and the proposed model's
 weights, which derive from Stable Diffusion v1-5 and are under the CreativeML Open RAIL-M licence, are listed
-with their licences in `NOTICE`; full texts are in `LICENSES/`.
+with their licences in `NOTICE`; full texts are in `LICENSES/`. PV-MM-Diffusion's code (`models/PVMM*.py`, `models/PVMM_utils/`) is our Apache-2.0 re-implementation of Huang et al. (Applied Energy 413 (2026) 127816) built on MM-Diffusion's MIT-licensed U-Net and sampler (https://github.com/researchmm/MM-Diffusion); its weights are in `weights/` (see `weights/README.md`).
 
 ## Data and acknowledgement
 
