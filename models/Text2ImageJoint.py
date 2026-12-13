@@ -174,20 +174,37 @@ class Model(nn.Module):
                   % (emb_dim, self.tcfg.get("csi_condition_mode", "real")))
 
         # Eval-time-only diagnostic: same weights, same arm ("x0hat" only), the ONLY
-        # difference is _sample()'s loss-bearing scalar pass reading the TRUE future
-        # frame instead of x0hat's own denoised estimate. Off by default; every
-        # existing config is unaffected.
+        # difference is _sample()'s loss-bearing scalar pass reading TRUE future frames
+        # instead of x0hat's own denoised estimate. Off by default; every existing
+        # config is unaffected. Two oracles, chosen by Network.oracle_mode (read only
+        # when oracle_scalar_eval is true):
+        #   clean         (default) the pass reads the tokens of the VAE latent of the true
+        #                 future frames, encoded once and used at every reverse step
+        #                 (Appendix B oracle);
+        #   train_matched at every reverse step the true latent is noised to that step's
+        #                 level, the image branch denoises it and the pass reads the tokens of
+        #                 the resulting x0 estimate, formed as in training (Table 9 oracle).
         self.oracle_scalar_eval = bool(self.tcfg.get("oracle_scalar_eval", False))
+        self.oracle_mode = "clean"
         if self.oracle_scalar_eval:
             assert self.arm == "x0hat", (
                 "oracle_scalar_eval is only meaningful for scalar_image_source='x0hat' "
                 "(the oracle swaps x0hat's own conditioning source; other arms don't read "
                 "a denoised-target estimate at all) -- got arm=%r" % self.arm)
-            self.which_model = "Text2ImageJoint-ORACLE"
-            print(colored("[Text2ImageJoint][ORACLE] oracle_scalar_eval=True -- the loss-bearing "
-                          "scalar pass will read REAL future frames, not x0hat's own denoised "
-                          "estimate. Same weights as x0hat; eval-time-only diagnostic. "
-                          "NEVER a forecast baseline.", "red"))
+            self.oracle_mode = self.tcfg.get("oracle_mode", "clean")
+            if self.oracle_mode not in ("clean", "train_matched"):
+                raise ValueError("Text2ImageJoint.Network.oracle_mode must be 'clean' or "
+                                 "'train_matched', got %r" % (self.oracle_mode,))
+            self.which_model = ("Text2ImageJoint-ORACLE" if self.oracle_mode == "clean"
+                                else "Text2ImageJoint-ORACLE-TM")
+            print(colored("[Text2ImageJoint][ORACLE] oracle_scalar_eval=True, oracle_mode=%s -- the "
+                          "loss-bearing scalar pass will read REAL future frames, not x0hat's own "
+                          "denoised estimate (%s). Same weights as x0hat; eval-time-only diagnostic. "
+                          "NEVER a forecast baseline." % (
+                              self.oracle_mode,
+                              "tokens of the true future latent, encoded once" if self.oracle_mode == "clean"
+                              else "true latent noised to each step's level, denoised by the image "
+                                   "branch, as in training"), "red"))
 
         token_dim = unet.config.encoder_hid_dim or unet.config.cross_attention_dim
         latent_ch = self.tcfg["image_tokenizer"]["latent_channel"]
@@ -449,6 +466,14 @@ class Model(nn.Module):
         loss = loss_img + self.tcfg.get("lambda_scalar", 1.0) * loss_ghi
         return loss, loss_img.detach(), loss_ghi.detach()
 
+    def _gen(self, device, sample_start_index, step_idx):
+        """Dedicated CUDA generator, seeded from (member seed, global sample index, step).
+        Used only by oracle_mode 'train_matched'; it never touches the default RNG."""
+        s = ((int(self.seed) * 1_000_003 + int(sample_start_index)) * 1_009 + int(step_idx)) % (2 ** 63 - 1)
+        g = torch.Generator(device=device)
+        g.manual_seed(s)
+        return g
+
     # ---- joint sampling (ex controlnet_joint_sampling) ---- #
     @torch.no_grad()
     def _sample(self, prompt, conditional_image, iclr, num_inference_steps=None, oracle_future=None,
@@ -459,9 +484,17 @@ class Model(nn.Module):
 
         oracle_future: eval-only diagnostic, [B,T,C,H,W] real future frames.
         When given (arm=="x0hat" only), the loss-bearing scalar pass reads
-        tokens from the TRUE future frame instead of the denoised x0hat
-        estimate -- the image branch (eps_z) is completely unaffected. None
-        (default) reproduces the exact headline x0hat behaviour bit-for-bit.
+        tokens built from the TRUE future frames instead of the denoised x0hat
+        estimate -- the image branch's own trajectory (eps_z, latents) is not
+        replaced. None (default) reproduces the exact headline x0hat behaviour
+        bit-for-bit. self.oracle_mode (Network.oracle_mode) selects what is read:
+          "clean" (default): tokens of the true future latent (VAE sample x
+            scaling_factor), encoded once, the same at every reverse step.
+          "train_matched": at reverse step t the true latent is noised with
+            scheduler.add_noise(lat, eps_fresh, t) (eps_fresh from a dedicated,
+            per-(member, sample, step) seeded generator), the image branch is run on
+            it with pass #1's scalar_tokens and csi_cond, x0 = (z_t - sqrt(1-abar_t)
+            * eps) / sqrt(abar_t) as in training, and the pass reads the tokens of x0.
 
         seeding_mode: "periodic" (default) is BYTE-IDENTICAL to the
         pre-existing behaviour -- every existing call site is unaffected
@@ -510,7 +543,14 @@ class Model(nn.Module):
         if oracle_future is not None:
             with torch.no_grad():
                 of = oracle_future.to(self.device)                            # [B,T,C,H,W]
-                oracle_lat = self.vae.encode(of.reshape(B * T, *of.shape[2:])).latent_dist.sample()
+                if self.oracle_mode == "train_matched":
+                    # dedicated generator: the default RNG (and so the model's own noise) is untouched
+                    g_vae = self._gen(self.device, sample_start_index, -1)
+                    oracle_lat = self.vae.encode(of.reshape(B * T, *of.shape[2:])).latent_dist.sample(generator=g_vae)
+                    abar_all = self.scheduler.alphas_cumprod.to(self.device)
+                    tm_step = 0
+                else:
+                    oracle_lat = self.vae.encode(of.reshape(B * T, *of.shape[2:])).latent_dist.sample()
                 oracle_lat = oracle_lat * self.vae.config.scaling_factor      # [B*T,c,h,w]
 
         steps = num_inference_steps or self.tcfg["num_inference_steps"]
@@ -535,7 +575,23 @@ class Model(nn.Module):
                     control_image=control_image, coupling=coupling, csi=csi_cond)
                 img_step = self.scheduler.step(eps_z, t, latents)
                 x0hat = img_step.pred_original_sample
-                if oracle_lat is not None:
+                if oracle_lat is not None and self.oracle_mode == "train_matched":
+                    # ORACLE (train_matched): true latent noised to this step's level, denoised by the
+                    # image branch (pass #1's scalar_tokens and csi_cond), x0 formed as in training
+                    g = self._gen(self.device, sample_start_index, tm_step)
+                    tm_step += 1
+                    lat5 = oracle_lat.reshape(B, T, c, h, w)
+                    eps_fresh = torch.randn(lat5.shape, generator=g, device=self.device, dtype=lat5.dtype)
+                    z_gt_t = self.scheduler.add_noise(lat5, eps_fresh, t_b)
+                    eps_gt = handrolled_forward(
+                        self.model.unet, self.model.controlnet, self.model.temporal_refiner,
+                        self.scheduler.scale_model_input(z_gt_t, timestep=t), t_b, scalar_tokens,
+                        cond_raw=cond_vec, controlnet_embeds=controlnet_embeds,
+                        control_image=control_image, coupling=coupling, csi=csi_cond)
+                    abar = abar_all[t_b].view(B, 1, 1, 1, 1)
+                    x0_gt = (z_gt_t - (1.0 - abar).sqrt() * eps_gt) / abar.sqrt()
+                    tok_x0 = _tok_clip(x0_gt.reshape(B * T, c, h, w)) + self.model.token_src.weight[0]
+                elif oracle_lat is not None:
                     tok_x0 = _tok_clip(oracle_lat) + self.model.token_src.weight[0]      # ORACLE: true future frame
                 else:
                     tok_x0 = _tok_clip(x0hat.reshape(B * T, c, h, w)) + self.model.token_src.weight[0]

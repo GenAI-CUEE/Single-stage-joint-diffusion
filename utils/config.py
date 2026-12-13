@@ -262,8 +262,12 @@ def setting_subfolder_name(args_dict):
         arm = net.get("scalar_image_source", "clean")
         # Same weights/arm as x0hat, only the eval-time conditioning differs -- named
         # as its own ORACLE folder so it can never collide with (or be mistaken for)
-        # the x0hat headline run's own results directory.
-        folder_arm = "ORACLE" if net.get("oracle_scalar_eval", False) else arm.upper()
+        # the x0hat headline run's own results directory. The training-matched oracle
+        # (oracle_mode: train_matched) gets its own folder, ORACLE-TM.
+        if net.get("oracle_scalar_eval", False):
+            folder_arm = "ORACLE-TM" if net.get("oracle_mode", "clean") == "train_matched" else "ORACLE"
+        else:
+            folder_arm = arm.upper()
 
         dl_folder = "%s-%s_B%dlr%.1E" % (args_dict["Network_name"],
                                          folder_arm,
