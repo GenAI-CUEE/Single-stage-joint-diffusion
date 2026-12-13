@@ -205,6 +205,32 @@ python main.py
 ```
 This produces the same forecasts as the `run_config.py` command above, in `outputs/`.
 
+## Oracle arms (diagnostics, not forecasts)
+
+Two diagnostic arms use the trained weights of the future-sky model (`scalar_image_source: x0hat`) and change one
+thing: what the irradiance head reads in its second (loss-bearing) pass at each reverse step. The generated frames
+come from the model's own trajectory in both. Both read the true future frames, which do not exist at forecast time,
+so **neither is a forecast** and neither belongs in a comparison table of forecasters. They are switched on by
+`oracle_scalar_eval: true`; `oracle_mode` (read only then) selects the arm.
+
+| Config | `oracle_mode` | What the irradiance head reads | Output folder |
+|---|---|---|---|
+| [`configs/joint_x0hat_oracle_clean.yaml`](configs/joint_x0hat_oracle_clean.yaml) | `clean` (default) | the tokens of the true future frames' VAE latent, encoded once and used at every reverse step, instead of those of the denoised estimate x̂₀ (the clean-frame oracle, paper Appendix B) | `Text2ImageJoint-ORACLE_...` |
+| [`configs/joint_x0hat_oracle_train_matched.yaml`](configs/joint_x0hat_oracle_train_matched.yaml) | `train_matched` | the denoised estimate formed from the true future frames: at each reverse step the true latent is noised to that step's level (fresh Gaussian noise from a dedicated generator), the image branch denoises it with the same conditioning and the same pass-1 irradiance tokens, and x̂₀ is formed from that as in training (the "training-matched" oracle, paper Table 9) | `Text2ImageJoint-ORACLE-TM_...` |
+
+Any other `oracle_mode` value is rejected with an error. Both configs are the future-sky config
+(`configs/joint_x0hat_seed1.yaml`: 50 sampler steps, 10 members, checkpoint `context_joint-0959.pth`) with the two oracle
+keys added and `seeding_mode: corrected`, the seeding of the matched-subset comparison below. Run one as any other
+configuration, for example
+```
+python eval/run_config.py --config configs/joint_x0hat_oracle_train_matched.yaml --like propFuture
+```
+
+Expected RMSE (Convention B, mean of the ten members' direct irradiance forecasts) on the 1998-window matched 2023
+test subset, with corrected seeding: training-matched oracle **101.61 W m⁻²**, clean-frame oracle **102.06 W m⁻²**; the
+future-sky model itself, same seeding and subset, 104.58 W m⁻² (the Table 1 row, 104.1, uses the default periodic seeding).
+The 0.45 W m⁻² difference between the two oracles is within the day-block bootstrap interval (95 % CI -3.2 to +4.5).
+
 ## Training
 
 Training code is included for every method but has been verified in this repository for inference only.
