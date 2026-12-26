@@ -12,6 +12,19 @@ bytes, the method it belongs to and the epoch it is scored at; verify a download
 `eval/reproduce_comparison.py` expects the files in this directory under the names given in
 `CHECKSUMS.tsv`.
 
+## Hugging Face mirror
+
+The proposed model's two checkpoints (`proposed_joint_future_sky_seed1_ep0959.pth`,
+`proposed_joint_past_sky_seed1_ep0954.pth`) are also mirrored on the Hugging Face Hub at
+https://huggingface.co/GenAI-CUEE/single-stage-joint-diffusion as identical copies (same SHA-256 as in `CHECKSUMS.tsv`).
+Dropbox remains the primary source and the only one that holds the baselines' weights. To fetch the mirror and
+verify every file against `CHECKSUMS.tsv`:
+
+    pip install huggingface_hub
+    python weights/download.py --source hf
+
+Without `--source hf`, `python weights/download.py` only checks the files you downloaded from Dropbox.
+
 ## Two files that differ from the first release
 
 - `phydnetgan_ep0021.pth` is now the **corrected** PhyDNetGAN (adversarial term reaches the generator; epoch 21, the best validation epoch;
